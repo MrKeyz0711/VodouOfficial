@@ -172,9 +172,12 @@
       "purple": "#76518f", "lavender": "#b7a2d1", "brown": "#76543b",
       "natural": "#d8c6a4", "cream": "#eee4cf", "sand": "#c9b99a"
     };
+
     if (known[value]) return known[value];
+
     const matchingColor = Object.keys(known).find(key => value.includes(key));
     if (matchingColor) return known[matchingColor];
+
     return typeof CSS !== "undefined" && CSS.supports("color", value)
       ? value
       : "#999999";
@@ -199,11 +202,11 @@
   };
 
   const productDescription = product => {
-  const description = plainText(product.description);
-  const cutoff = description.search(/product\s*features/i);
+    const description = plainText(product.description);
+    const cutoff = description.search(/product\s*features/i);
 
-  return (cutoff === -1 ? description : description.slice(0, cutoff)).trim();
-};
+    return (cutoff === -1 ? description : description.slice(0, cutoff)).trim();
+  };
 
   function loadCart() {
     try {
@@ -270,11 +273,18 @@
       const initialColor = colors.some(color => String(color.id) === String(rememberedColor))
         ? String(rememberedColor)
         : colors[0] ? String(colors[0].id) : null;
-      if (initialColor != null) selectedCardColors.set(String(product.id), initialColor);
+
+      if (initialColor != null) {
+        selectedCardColors.set(String(product.id), initialColor);
+      }
 
       let previewVariant = getVariantForColor(product, initialColor);
       let gallery = getGalleryImages(product, previewVariant?.id);
-      if (!gallery.length) gallery = getGalleryImages(product);
+
+      if (!gallery.length) {
+        gallery = getGalleryImages(product);
+      }
+
       let imageIndex = Math.max(0, gallery.findIndex(image => image.position === "front"));
       let autoPaused = false;
 
@@ -288,17 +298,23 @@
       img.tabIndex = 0;
       img.setAttribute("role", "button");
       img.setAttribute("aria-label", `View ${product.title || "product"} details`);
-      img.addEventListener("click", () => openProduct(product, selectedCardColors.get(String(product.id)) || null));
+
+      img.addEventListener("click", () => {
+        openProduct(product, selectedCardColors.get(String(product.id)) || null);
+      });
+
       img.addEventListener("keydown", event => {
         if (event.key === "Enter" || event.key === " ") {
           event.preventDefault();
           openProduct(product, selectedCardColors.get(String(product.id)) || null);
         }
       });
+
       imageFrame.appendChild(img);
 
       const updateCardImage = () => {
         if (!gallery.length) return;
+
         const image = gallery[imageIndex];
         img.src = image.src;
         img.alt = `${product.title || "Vodou merchandise"} - ${image.position}`;
@@ -306,6 +322,7 @@
 
       const changeCardImage = direction => {
         if (gallery.length < 2) return;
+
         imageIndex = (imageIndex + direction + gallery.length) % gallery.length;
         updateCardImage();
       };
@@ -316,6 +333,7 @@
         previous.className = "product-gallery-arrow product-gallery-previous";
         previous.textContent = "‹";
         previous.setAttribute("aria-label", "Show previous product image");
+
         previous.addEventListener("click", event => {
           event.stopPropagation();
           autoPaused = true;
@@ -327,6 +345,7 @@
         next.className = "product-gallery-arrow product-gallery-next";
         next.textContent = "›";
         next.setAttribute("aria-label", "Show next product image");
+
         next.addEventListener("click", event => {
           event.stopPropagation();
           autoPaused = true;
@@ -334,19 +353,29 @@
         });
 
         imageFrame.append(previous, next);
-        imageFrame.addEventListener("mouseenter", () => { autoPaused = true; });
-        imageFrame.addEventListener("mouseleave", () => { autoPaused = false; });
+
+        imageFrame.addEventListener("mouseenter", () => {
+          autoPaused = true;
+        });
+
+        imageFrame.addEventListener("mouseleave", () => {
+          autoPaused = false;
+        });
 
         if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
           const timer = window.setInterval(() => {
-            if (!autoPaused && !document.hidden) changeCardImage(1);
+            if (!autoPaused && !document.hidden) {
+              changeCardImage(1);
+            }
           }, 4000);
+
           cardGalleryTimers.push(timer);
         }
       }
 
       const swatches = document.createElement("div");
       swatches.className = "product-color-swatches";
+
       if (colors.length) {
         const colorLabel = document.createElement("span");
         colorLabel.className = "product-color-label";
@@ -357,17 +386,22 @@
           const swatch = document.createElement("button");
           const colorName = String(color.title ?? color.name ?? "Color");
           const isSelected = String(color.id) === String(initialColor);
+
           swatch.type = "button";
           swatch.className = "product-color-swatch";
           swatch.style.setProperty("--swatch-color", colorSwatchValue(colorName));
           swatch.title = colorName;
           swatch.setAttribute("aria-label", `Choose ${colorName}`);
           swatch.setAttribute("aria-pressed", String(isSelected));
-          if (isSelected) swatch.classList.add("selected");
+
+          if (isSelected) {
+            swatch.classList.add("selected");
+          }
 
           swatch.addEventListener("click", () => {
             const colorId = String(color.id);
             selectedCardColors.set(String(product.id), colorId);
+
             swatches.querySelectorAll(".product-color-swatch").forEach(button => {
               const selected = button === swatch;
               button.classList.toggle("selected", selected);
@@ -376,16 +410,22 @@
 
             previewVariant = getVariantForColor(product, colorId);
             gallery = getGalleryImages(product, previewVariant?.id);
-            if (!gallery.length) gallery = getGalleryImages(product);
+
+            if (!gallery.length) {
+              gallery = getGalleryImages(product);
+            }
+
             imageIndex = Math.max(0, gallery.findIndex(image => image.position === "front"));
             updateCardImage();
 
             const colorVariants = variants.filter(variant =>
               String(getColorValueId(product, variant)) === colorId
             );
+
             if (colorVariants.length) {
               const lowest = Math.min(...colorVariants.map(variant => Number(variant.price)));
               const highest = Math.max(...colorVariants.map(variant => Number(variant.price)));
+
               price.textContent = lowest === highest
                 ? money(lowest)
                 : `From ${money(lowest)}`;
@@ -421,10 +461,13 @@
       if (variants.length) {
         const relevantVariants = initialColor == null
           ? variants
-          : variants.filter(variant => String(getColorValueId(product, variant)) === String(initialColor));
+          : variants.filter(variant =>
+              String(getColorValueId(product, variant)) === String(initialColor)
+            );
+
         const priceVariants = relevantVariants.length ? relevantVariants : variants;
-        const lowest = Math.min(...priceVariants.map(v => Number(v.price)));
-        const highest = Math.max(...priceVariants.map(v => Number(v.price)));
+        const lowest = Math.min(...priceVariants.map(variant => Number(variant.price)));
+        const highest = Math.max(...priceVariants.map(variant => Number(variant.price)));
 
         price.textContent =
           lowest === highest
@@ -439,13 +482,18 @@
       button.className = "product-button";
       button.textContent = "Choose options";
       button.disabled = variants.length === 0;
+
       button.addEventListener("click", () => {
         openProduct(product, selectedCardColors.get(String(product.id)) || null);
       });
 
       info.append(type, title, description, price, button);
       card.append(imageFrame);
-      if (colors.length) card.appendChild(swatches);
+
+      if (colors.length) {
+        card.appendChild(swatches);
+      }
+
       card.appendChild(info);
       grid.appendChild(card);
     });
@@ -685,19 +733,25 @@
           const colorOptionIndex = options.findIndex(
             option => String(option.type || "").toLowerCase() === "color"
           );
+
           const colorVariant = getVariantForColor(product, preferredColorId);
 
           if (colorOptionIndex >= 0 && colorVariant) {
             selects.forEach((select, index) => {
               const option = options[index];
+
               const optionValueIds = new Set(
                 (Array.isArray(option.values) ? option.values : [])
                   .map(value => Number(value.id))
               );
+
               const matchingId = colorVariant.options
                 .map(Number)
                 .find(valueId => optionValueIds.has(valueId));
-              if (matchingId !== undefined) select.value = String(matchingId);
+
+              if (matchingId !== undefined) {
+                select.value = String(matchingId);
+              }
             });
           }
         }
@@ -864,6 +918,10 @@
     );
 
     cartSubtotalElement.textContent = money(subtotal);
+
+    if (checkoutButton) {
+      checkoutButton.disabled = cart.length === 0;
+    }
   }
 
   function changeQuantity(key, amount) {
@@ -1182,50 +1240,161 @@
     }
   }
 
-  // Styling for card galleries and color swatches is injected here so this update only requires merch.js.
+  // Styling for card galleries and color swatches.
   const merchInteractionStyles = document.createElement("style");
+
   merchInteractionStyles.textContent = `
-    .product-image.product-gallery-frame { position: relative; overflow: hidden; }
-    .product-image.product-gallery-frame img { cursor: zoom-in; }
-    .product-gallery-arrow {
-      position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
-      width: 38px; height: 38px; border: 1px solid rgba(255,255,255,.55);
-      border-radius: 50%; background: rgba(0,0,0,.58); color: #fff;
-      font: 30px/1 Arial, sans-serif; display: grid; place-items: center;
-      cursor: pointer; padding: 0; transition: background .18s ease, opacity .18s ease;
+    .product-image.product-gallery-frame {
+      position: relative;
+      overflow: hidden;
     }
-    .product-gallery-arrow:hover, .product-gallery-arrow:focus-visible { background: rgba(0,0,0,.86); }
-    .product-gallery-previous { left: 12px; }
-    .product-gallery-next { right: 12px; }
+
+    .product-image.product-gallery-frame img {
+      cursor: zoom-in;
+    }
+
+    .product-gallery-arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255,255,255,.55);
+      border-radius: 50%;
+      background: rgba(0,0,0,.58);
+      color: #fff;
+      font: 30px/1 Arial, sans-serif;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background .18s ease, opacity .18s ease;
+    }
+
+    .product-gallery-arrow:hover,
+    .product-gallery-arrow:focus-visible {
+      background: rgba(0,0,0,.86);
+    }
+
+    .product-gallery-previous {
+      left: 12px;
+    }
+
+    .product-gallery-next {
+      right: 12px;
+    }
+
     .product-color-swatches {
-      display: flex; align-items: center; flex-wrap: wrap; gap: 9px;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 9px;
       padding: 12px 16px 0;
     }
-    .product-color-label { font-size: .82rem; opacity: .78; margin-right: 2px; }
-    .product-color-swatch {
-      width: 23px; height: 23px; padding: 0; border-radius: 50%;
-      border: 2px solid rgba(120,120,120,.48); background: var(--swatch-color, #999);
-      cursor: pointer; box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+
+    .product-color-label {
+      font-size: .82rem;
+      opacity: .78;
+      margin-right: 2px;
     }
-    .product-color-swatch.selected { outline: 2px solid currentColor; outline-offset: 3px; }
-    .product-color-swatch:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
+
+    .product-color-swatch {
+      width: 23px;
+      height: 23px;
+      padding: 0;
+      border-radius: 50%;
+      border: 2px solid rgba(120,120,120,.48);
+      background: var(--swatch-color, #999);
+      cursor: pointer;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+    }
+
+    .product-color-swatch.selected {
+      outline: 2px solid currentColor;
+      outline-offset: 3px;
+    }
+
+    .product-color-swatch:focus-visible {
+      outline: 2px solid currentColor;
+      outline-offset: 4px;
+    }
+
     @media (max-width: 600px) {
-      .product-gallery-arrow { width: 34px; height: 34px; }
-      .product-color-swatches { padding-left: 12px; padding-right: 12px; }
+      .product-gallery-arrow {
+        width: 34px;
+        height: 34px;
+      }
+
+      .product-color-swatches {
+        padding-left: 12px;
+        padding-right: 12px;
+      }
     }
   `;
+
   document.head.appendChild(merchInteractionStyles);
 
   // Mobile navigation.
   const navToggle = document.getElementById("navToggle");
   const navLinks = document.getElementById("navLinks");
 
-  navToggle.addEventListener("click", () => {
-    const open = navLinks.classList.toggle("open");
+  function closeNavMenu() {
+    if (!navToggle || !navLinks) return;
 
-    navToggle.setAttribute("aria-expanded", String(open));
-    navToggle.textContent = open ? "×" : "☰";
-  });
+    navLinks.classList.remove("open");
+    navToggle.setAttribute("aria-expanded", "false");
+    navToggle.setAttribute("aria-label", "Open menu");
+    navToggle.textContent = "☰";
+  }
+
+  function openNavMenu() {
+    if (!navToggle || !navLinks) return;
+
+    navLinks.classList.add("open");
+    navToggle.setAttribute("aria-expanded", "true");
+    navToggle.setAttribute("aria-label", "Close menu");
+    navToggle.textContent = "×";
+  }
+
+  if (navToggle && navLinks) {
+    navToggle.addEventListener("click", () => {
+      const isOpen = navLinks.classList.contains("open");
+
+      if (isOpen) {
+        closeNavMenu();
+      } else {
+        openNavMenu();
+      }
+    });
+
+    navLinks.querySelectorAll("a").forEach(link => {
+      link.addEventListener("click", closeNavMenu);
+    });
+
+    document.addEventListener("click", event => {
+      if (
+        navLinks.classList.contains("open") &&
+        !navLinks.contains(event.target) &&
+        !navToggle.contains(event.target)
+      ) {
+        closeNavMenu();
+      }
+    });
+
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && navLinks.classList.contains("open")) {
+        closeNavMenu();
+        navToggle.focus();
+      }
+    });
+
+    window.addEventListener("resize", () => {
+      if (window.innerWidth > 860) {
+        closeNavMenu();
+      }
+    });
+  }
 
   // Search and category filtering.
   search.addEventListener("input", render);
@@ -1235,7 +1404,9 @@
   dialogClose.addEventListener("click", () => dialog.close());
 
   dialog.addEventListener("click", event => {
-    if (event.target === dialog) dialog.close();
+    if (event.target === dialog) {
+      dialog.close();
+    }
   });
 
   // Cart dialog.
@@ -1243,7 +1414,9 @@
   cartClose.addEventListener("click", () => cartDialog.close());
 
   cartDialog.addEventListener("click", event => {
-    if (event.target === cartDialog) cartDialog.close();
+    if (event.target === cartDialog) {
+      cartDialog.close();
+    }
   });
 
   addToCartButton.addEventListener("click", addActiveToCart);
