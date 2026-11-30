@@ -198,8 +198,12 @@
     return "other";
   };
 
-  const productDescription = product =>
-    plainText(product.description);
+  const productDescription = product => {
+  const description = plainText(product.description);
+  const cutoff = description.search(/product\s*features/i);
+
+  return (cutoff === -1 ? description : description.slice(0, cutoff)).trim();
+};
 
   function loadCart() {
     try {
