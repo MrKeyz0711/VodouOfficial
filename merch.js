@@ -199,7 +199,7 @@
   };
 
   const productDescription = product =>
-    plainText(product.description).slice(0, 220);
+    plainText(product.description);
 
   function loadCart() {
     try {
